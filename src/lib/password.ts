@@ -1,5 +1,5 @@
 /**
- * Password rules and the plain-language messages for sign-in and for choosing a password.
+ * Numeric-only password rules and plain-language messages for sign-in and choosing a password.
  * Kept free of Supabase imports so it can be unit-tested; src/data/auth.ts calls Supabase and uses these to classify failures.
  */
 export const PASSWORD_MIN = 8;
@@ -7,17 +7,18 @@ export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX = 72;
 
 const COMMON = new Set([
-  'password', 'password1', 'password123', '12345678', '123456789', '1234567890', 'qwerty123', 'qwertyuiop', 'abcd1234', 'iloveyou1',
-  'welcome1', 'welcome123', 'admin123', 'abb12345', 'abbhelpme', 'abbhelpme1', 'letmein123',
+  '12345678', '123456789', '1234567890', '01234567', '0123456789',
+  '87654321', '98765432', '987654321', '9876543210',
+  '11223344', '12121212', '12341234', '00001111',
 ]);
 
-/** null when the password is acceptable, otherwise what to fix. */
+/** null when the numeric password is acceptable, otherwise what to fix. */
 export function passwordProblem(pw: string): string | null {
-  if (pw.length < PASSWORD_MIN) return `Use at least ${PASSWORD_MIN} characters.`;
-  if (pw.length > PASSWORD_MAX) return `Use at most ${PASSWORD_MAX} characters.`;
+  if (pw.length < PASSWORD_MIN) return `Use at least ${PASSWORD_MIN} digits.`;
+  if (pw.length > PASSWORD_MAX) return `Use at most ${PASSWORD_MAX} digits.`;
   if (pw !== pw.trim()) return 'Remove the spaces at the start or end.';
-  if (!/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return 'Include at least one letter and one number.';
-  if (COMMON.has(pw.toLowerCase())) return 'That password is too easy to guess. Try something longer or less common.';
+  if (!/^\d+$/.test(pw)) return 'Use numbers only (digits 0–9).';
+  if (COMMON.has(pw) || /^(\d)\1+$/.test(pw)) return 'That password is too easy to guess. Try a less common number sequence.';
   return null;
 }
 

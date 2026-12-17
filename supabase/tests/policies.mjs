@@ -62,17 +62,19 @@ const q = (s, p) => db.query(s, p);
 await mkUser('alice', 'alice@outlook.com');
 await mkUser('bob', 'bob@outlook.com');
 await mkUser('carol', 'carol@outlook.com');
-await mkUser('dave', 'dave@gmail.com');
-await db.query(`update auth.users set email = 'dave@gmail.com' where id = $1`, [users.dave]);
+await mkUser('dave', 'dave@example.com');
+await db.query(`update auth.users set email = 'dave@example.com' where id = $1`, [users.dave]);
 
 // profiles
 for (const n of ['alice', 'bob', 'carol']) {
   await as(n, () => q(`insert into profiles (display_name, role, experience, topics, onboarding_complete, discoverable) values ($1, 'engineer', '3to5', array['mental','career'], true, true)`, [n[0].toUpperCase() + n.slice(1)]));
 }
 // non-allowed email domain cannot create a profile
-await db.exec(`select set_config('request.jwt.claims', '${JSON.stringify({ sub: users.dave, email: 'dave@gmail.com', role: 'authenticated' })}', false); select set_config('request.jwt.claim.sub','${users.dave}',false); set role authenticated;`);
-await expectFail('gmail member cannot create profile', () => q(`insert into profiles (display_name) values ('Dave')`));
+await db.exec(`select set_config('request.jwt.claims', '${JSON.stringify({ sub: users.dave, email: 'dave@example.com', role: 'authenticated' })}', false); select set_config('request.jwt.claim.sub','${users.dave}',false); set role authenticated;`);
+await expectFail('non-allowed member cannot create profile', () => q(`insert into profiles (display_name) values ('Dave')`));
 await db.exec('reset role');
+await mkUser('abbuser', 'user@in.abb.com');
+await asEmail(users.abbuser, 'user@in.abb.com', () => expectFail('in.abb.com member cannot create profile', () => q(`insert into profiles (display_name) values ('Abb')`)));
 await asAnon(() => expectFail('anon cannot read posts_feed', () => q('select * from posts_feed')));
 await asAnon(() => expectFail('anon cannot read posts', () => q('select * from posts')));
 
@@ -301,18 +303,19 @@ await asAdmin(async () => {
 // password reset by an admin
 await q(`update auth.users set encrypted_password = 'hash:old', raw_user_meta_data = '{"must_change_password": false}' where id = $1`, [users.carol]);
 await q(`insert into auth.sessions (user_id) values ($1)`, [users.carol]);
-await as('carol', () => expectFail('member cannot reset passwords', () => q(`select public.admin_reset_password($1, 'Newpass2026x', 'x')`, [users.bob])));
-await asViewer(() => expectFail('viewer cannot reset passwords', () => q(`select public.admin_reset_password($1, 'Newpass2026x', 'x')`, [users.carol])));
+await as('carol', () => expectFail('member cannot reset passwords', () => q(`select public.admin_reset_password($1, '48291035', 'x')`, [users.bob])));
+await asViewer(() => expectFail('viewer cannot reset passwords', () => q(`select public.admin_reset_password($1, '48291035', 'x')`, [users.carol])));
 await asAdmin(async () => {
-  await expectFail('admin cannot reset a staff password here', () => q(`select public.admin_reset_password($1, 'Newpass2026x', 'x')`, [viewerId]));
-  await expectFail('too-short password is refused', () => q(`select public.admin_reset_password($1, 'short', 'x')`, [users.carol]));
-  await q(`select public.admin_reset_password($1, 'Newpass2026x', 'forgot it')`, [users.carol]);
+  await expectFail('admin cannot reset a staff password here', () => q(`select public.admin_reset_password($1, '48291035', 'x')`, [viewerId]));
+  await expectFail('too-short password is refused', () => q(`select public.admin_reset_password($1, '12345', 'x')`, [users.carol]));
+  await expectFail('non-numeric password is refused', () => q(`select public.admin_reset_password($1, 'Newpass2026x', 'x')`, [users.carol]));
+  await q(`select public.admin_reset_password($1, '48291035', 'forgot it')`, [users.carol]);
 });
 const reset = (await q('select encrypted_password, raw_user_meta_data from auth.users where id = $1', [users.carol])).rows[0];
-check('admin reset stores the new hash and flags a forced change', reset.encrypted_password === 'hash:Newpass2026x' && reset.raw_user_meta_data.must_change_password === true);
+check('admin reset stores the new hash and flags a forced change', reset.encrypted_password === 'hash:48291035' && reset.raw_user_meta_data.must_change_password === true);
 check('admin reset signs the person out everywhere', (await q('select count(*)::int n from auth.sessions where user_id = $1', [users.carol])).rows[0].n === 0);
 const resetAudit = (await q(`select detail::text d from public.admin_audit where action = 'reset_password'`)).rows;
-check('reset is audited without the password', resetAudit.length === 1 && !resetAudit[0].d.includes('Newpass2026x'));
+check('reset is audited without the password', resetAudit.length === 1 && !resetAudit[0].d.includes('48291035'));
 check('admin edits a profile', (await q('select role from profiles where id = $1', [users.bob])).rows[0].role === 'manager');
 check('admin deletes a post', Array.isArray(files) && (await q('select count(*)::int n from posts where id = $1', [discussionId])).rows[0].n === 0);
 check('admin deletes a user', (await q('select count(*)::int n from auth.users where id = $1', [users.erin])).rows[0].n === 0);
@@ -376,8 +379,8 @@ await as('carol', async () => {
   const cs = (await q(`select body, author_username from comments_feed where post_id = $1 order by body`, [uPost])).rows;
   check('answers follow the same rule', cs.find((c) => c.body === 'a shown answer').author_username === 'QuietRiver7' && cs.find((c) => c.body === 'a hidden answer').author_username === null);
 });
-await mkUser('gina', 'gina@outlook.com');
-await as('gina', async () => {
+await mkUser('gina', 'gina@gmail.com');
+await asEmail(users.gina, 'gina@gmail.com', async () => {
   await q(`insert into profiles (display_name, role, experience, topics, onboarding_complete, discoverable, interests) values ('Gina', 'hr', '1to3', array['mental'], true, true, array['music'])`);
   const d = (await q('select * from discover_people(10)')).rows;
   check('discovery uses the username as the handle and lists interests', d.some((r) => r.alias === 'QuietRiver7' && r.interests.includes('music') && r.shared_interests === 1));

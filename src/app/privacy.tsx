@@ -6,7 +6,7 @@ import { useApp } from '@/state/AppProvider';
 
 const POINTS: { t: string; b: string }[] = [
   { t: 'Where your data lives', b: 'In your account on the ABB HELP ME database (Supabase). Your device keeps only your sign-in session, in the phone\'s secure keystore.' },
-  { t: 'Your account', b: 'You sign in with an emailed code, no password. Only Outlook, Hotmail, Live, MSN and abb.com addresses are accepted. Your email is never shown to other people.' },
+  { t: 'Your account', b: 'You sign in with your Login ID and numeric password. Only Gmail, Outlook, Hotmail, Live, and MSN addresses are accepted. Your email is never shown to other people.' },
   { t: 'What is stored', b: 'Your name, role and experience band, the topics you chose, your posts, answers, votes, saved items, mood check-ins and their tags, and notification preferences.' },
   { t: 'What a post shows', b: 'Never your name or email. Personal posts are anonymous by default. If you switch it on for a post, only your role and experience band (for example "Engineer · 3–5 yrs at ABB") and a verified mark are shown. Colleagues cannot tell which account wrote a post.' },
   { t: 'Private to you', b: 'Mood check-ins, saved items, votes and notifications can be read only by your own account. Nobody at ABB, HR, IT or any counselor sees your mood check-ins, and they never trigger an alert.' },

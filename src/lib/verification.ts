@@ -33,7 +33,7 @@ export class VerificationError extends Error {
 }
 
 export const REQUEST_FAILURE_TEXT: Record<RequestFailure, string> = {
-  domain: 'Use an Outlook, Hotmail, Live or ABB email address.',
+  domain: 'Use a Gmail, Outlook, Hotmail, or Live email address.',
   no_account: 'No account uses this email yet. Choose "Create an account" instead.',
   rate_limited: 'Too many codes were requested. Please wait a few minutes and try again.',
   send_failed: 'Could not send a code. Check your connection and try again.',

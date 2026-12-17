@@ -30,10 +30,10 @@ export function SetPasswordForm({ onDone, submitLabel = 'Save password' }: { onD
   return (
     <View>
       <Field label="New password" value={password} onChangeText={(t) => { setPassword(t); setError(null); }} secureTextEntry={!show}
-        autoCapitalize="none" autoCorrect={false} textContentType="newPassword" autoComplete="new-password" returnKeyType="next"
-        error={touched && problem ? problem : null} hint={`At least ${PASSWORD_MIN} characters, with a letter and a number.`} />
+        keyboardType="number-pad" autoCapitalize="none" autoCorrect={false} textContentType="newPassword" autoComplete="new-password" returnKeyType="next"
+        error={touched && problem ? problem : null} hint={`At least ${PASSWORD_MIN} digits, numbers only (0–9).`} />
       <Field label="Type it again" value={again} onChangeText={(t) => { setAgain(t); setError(null); }} secureTextEntry={!show}
-        autoCapitalize="none" autoCorrect={false} textContentType="newPassword" autoComplete="new-password" returnKeyType="go" onSubmitEditing={submit}
+        keyboardType="number-pad" autoCapitalize="none" autoCorrect={false} textContentType="newPassword" autoComplete="new-password" returnKeyType="go" onSubmitEditing={submit}
         error={mismatch || (touched && !again) ? 'The two passwords do not match.' : error} />
       <Text variant="small" accessibilityRole="button" onPress={() => setShow((v) => !v)}
         style={{ alignSelf: 'flex-start', marginBottom: space.lg, fontWeight: '700', textDecorationLine: 'underline' }}>

@@ -33,7 +33,7 @@ export default function Recognition() {
   });
 
   const send = () => {
-    if (!isValidEmail(email) || !isAllowedEmail(email)) { setProblem('Enter your colleague\'s Outlook, Hotmail, Live or ABB email address.'); return; }
+    if (!isValidEmail(email) || !isAllowedEmail(email)) { setProblem('Enter your colleague\'s Gmail, Outlook, Hotmail, or Live email address.'); return; }
     if (!message.trim()) { setProblem('Write a short message.'); return; }
     confirmContent(message, () => { void deliver(); });
   };
@@ -68,7 +68,7 @@ export default function Recognition() {
           </View>
           <Text variant="small" style={{ marginTop: -space.sm, marginBottom: space.md }}>{BADGE_META[badge].blurb}</Text>
           <Field label="Colleague's email" value={email} onChangeText={(t) => { setEmail(t); setProblem(null); }} keyboardType="email-address"
-            autoCapitalize="none" autoCorrect={false} placeholder="name@abb.com" hint="Used once to deliver it. It is not stored with the shout-out." />
+            autoCapitalize="none" autoCorrect={false} placeholder="demo1@gmail.com" hint="Used once to deliver it. It is not stored with the shout-out." />
           <Field label="Your message" value={message} onChangeText={(t) => { setMessage(t); setProblem(null); }} multiline maxLength={200}
             placeholder="Thank you for staying late to help with the release" hint={`${message.length}/200`} error={problem} />
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: space.lg }}>

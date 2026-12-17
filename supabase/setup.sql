@@ -20,7 +20,7 @@ set search_path = public
 as $$
   select auth.uid() is not null
      and coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false) = false
-     and coalesce(auth.jwt() ->> 'email', '') ~* '@(([a-z0-9-]+\.)*abb\.com|outlook\.com|outlook\.in|hotmail\.com|hotmail\.co\.uk|live\.com|live\.in|msn\.com)$'
+     and coalesce(auth.jwt() ->> 'email', '') ~* '@(gmail\.com|outlook\.com|outlook\.in|hotmail\.com|hotmail\.co\.uk|live\.com|live\.in|msn\.com)$'
 $$;
 
 -- ---------------------------------------------------------------------------------------------
@@ -1246,7 +1246,7 @@ set search_path = public
 as $$
   select auth.uid() is not null
      and coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false) = false
-     and coalesce(auth.jwt() ->> 'email', '') ~* '@(([a-z0-9-]+\.)*abb\.com|outlook\.com|outlook\.in|hotmail\.com|hotmail\.co\.uk|live\.com|live\.in|msn\.com)$'
+     and coalesce(auth.jwt() ->> 'email', '') ~* '@(gmail\.com|outlook\.com|outlook\.in|hotmail\.com|hotmail\.co\.uk|live\.com|live\.in|msn\.com)$'
      and not public.is_suspended()
 $$;
 
@@ -1606,7 +1606,7 @@ declare mail text;
 begin
   perform public.require_admin();
   if exists (select 1 from public.staff where user_id = p_user) then raise exception 'Staff passwords are managed in Supabase'; end if;
-  if char_length(coalesce(p_password, '')) < 8 or char_length(p_password) > 72 then raise exception 'The password must be 8 to 72 characters'; end if;
+  if coalesce(p_password, '') !~ '^[0-9]{8,72}$' then raise exception 'The password must be 8 to 72 digits'; end if;
   select email into mail from auth.users where id = p_user;
   if mail is null then raise exception 'User not found'; end if;
   update auth.users

@@ -3,25 +3,27 @@ import {
 } from '@/lib/password';
 
 describe('passwordProblem', () => {
-  it('accepts a normal password', () => {
-    expect(passwordProblem('Maple2026night')).toBeNull();
-    expect(passwordProblem('a1b2c3d4')).toBeNull();
+  it('accepts a numeric-only password', () => {
+    expect(passwordProblem('48291035')).toBeNull();
+    expect(passwordProblem('9038172645')).toBeNull();
   });
   it('asks for a minimum length', () => {
-    expect(passwordProblem('Ab1')).toMatch(new RegExp(String(PASSWORD_MIN)));
+    expect(passwordProblem('4829')).toMatch(new RegExp(String(PASSWORD_MIN)));
   });
   it('caps the length at what bcrypt reads', () => {
-    expect(passwordProblem('a1'.repeat(PASSWORD_MAX))).toMatch(/at most/);
-    expect(passwordProblem('a1'.repeat(PASSWORD_MAX / 2))).toBeNull();
+    expect(passwordProblem('48'.repeat(PASSWORD_MAX))).toMatch(/at most/);
+    expect(passwordProblem('48'.repeat(PASSWORD_MAX / 2))).toBeNull();
   });
-  it('needs a letter and a number', () => {
-    expect(passwordProblem('abcdefghij')).toMatch(/letter and one number/);
-    expect(passwordProblem('1234567890')).toMatch(/letter and one number/);
+  it('requires numbers only (no letters or symbols)', () => {
+    expect(passwordProblem('Maple2026night')).toMatch(/numbers only/);
+    expect(passwordProblem('1234abcd')).toMatch(/numbers only/);
+    expect(passwordProblem('4829-1035')).toMatch(/numbers only/);
   });
-  it('rejects spaces at the ends and very common passwords', () => {
-    expect(passwordProblem(' Maple2026night')).toMatch(/spaces/);
-    expect(passwordProblem('Password123')).toMatch(/too easy/);
-    expect(passwordProblem('ABBHELPME1')).toMatch(/too easy/);
+  it('rejects spaces at the ends and very common numeric sequences', () => {
+    expect(passwordProblem(' 48291035')).toMatch(/spaces/);
+    expect(passwordProblem('12345678')).toMatch(/too easy/);
+    expect(passwordProblem('00000000')).toMatch(/too easy/);
+    expect(passwordProblem('77777777')).toMatch(/too easy/);
   });
 });
 

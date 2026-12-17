@@ -64,7 +64,7 @@ export default function Welcome() {
 
   /** Login ID + password. */
   const passwordSignIn = async () => {
-    if (!isValidEmail(email)) { setError('Enter your Login ID, which is your work email address.'); return; }
+    if (!isValidEmail(email)) { setError('Enter your Login ID (for example, demo1@gmail.com).'); return; }
     setBusy(true); setError(null);
     const r = await signInWithPassword(email, password);
     if (!r.ok) { setError(SIGN_IN_FAILURE_TEXT[r.reason]); setBusy(false); return; }
@@ -154,9 +154,9 @@ export default function Welcome() {
                   <CapySays pose="hi" message="Welcome! Log in with the Login ID you were given." size={96} motion="pop" tint={colors.bg} />
                   <Text variant="title" accessibilityRole="header" style={{ marginTop: space.xl, marginBottom: space.xs }}>Log in</Text>
                   <Text variant="small" style={{ marginBottom: space.lg }}>
-                    Your Login ID is your work email address. Use the starting password from your welcome note; you will choose your own next.
+                    Enter the Login ID and starting password you were given. You will choose your own numeric password next.
                   </Text>
-                  <Field label="Login ID" value={email} onChangeText={(t) => { setEmail(t); setError(null); }} placeholder="firstname.lastname@in.abb.com"
+                  <Field label="Login ID" value={email} onChangeText={(t) => { setEmail(t); setError(null); }} placeholder="demo1@gmail.com"
                     keyboardType="email-address" autoCapitalize="none" autoCorrect={false} textContentType="username" autoComplete="username" returnKeyType="next" />
                   <Field label="Password" value={password} onChangeText={(t) => { setPassword(t); setError(null); }} secureTextEntry={!showPassword}
                     autoCapitalize="none" autoCorrect={false} textContentType="password" autoComplete="current-password"

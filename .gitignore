@@ -40,6 +40,7 @@ supabase/seed_admin_users.sql
 supabase/seed_test_users.sql
 supabase/seed_users.sql
 supabase/login_credentials.csv
+supabase/*.xlsx
 
 # Playwright
 /test-results/
